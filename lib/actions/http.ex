@@ -30,22 +30,23 @@ defmodule WorkflowEngine.Actions.Http do
 
     decode_body = Map.get(step, "decode_body", true)
 
+    insecure_options =
+      if allow_insecure == true,
+        do: [connect_options: [transport_opts: [verify: :verify_none]]],
+        else: []
+
     request =
       Req.new(
-        method: method,
-        url: url,
-        follow_redirects: follow_redirects,
-        auth: auth,
-        body: body,
-        headers: headers,
-        max_retries: max_retries,
-        decode_body: decode_body
-      )
-      |> Req.update(
-        if(allow_insecure == true,
-          do: [connect_options: [transport_opts: [verify: :verify_none]]],
-          else: []
-        )
+        [
+          method: method,
+          url: url,
+          redirect: follow_redirects,
+          auth: auth,
+          body: body,
+          headers: headers,
+          max_retries: max_retries,
+          decode_body: decode_body
+        ] ++ insecure_options
       )
       # We use our own `params` step because we want to use a different serializer & allow
       # passthrough of binary param strings.
@@ -280,36 +281,18 @@ defmodule WorkflowEngine.Actions.Http do
     end
   end
 
-  # Req returns Req.TransportError instead of Mint errors starting in version 0.5
-  if Code.ensure_loaded?(Req.TransportError) do
-    def unwrap_response({:error, %Req.TransportError{} = error}, req) do
-      message = Exception.message(error)
+  def unwrap_response({:error, %Req.TransportError{} = error}, req) do
+    message = Exception.message(error)
 
-      Logger.warning("HttpAction: #{req_to_string(req)} failed: #{message}")
+    Logger.warning("HttpAction: #{req_to_string(req)} failed: #{message}")
 
-      details = %{
-        "error" => "ENETWORK",
-        "message" => message,
-        "status" => 0
-      }
+    details = %{
+      "error" => "ENETWORK",
+      "message" => message,
+      "status" => 0
+    }
 
-      {:error, {:network_error, details}}
-    end
-  else
-    # TODO: Remove this block once we drop support for Req 0.3.x
-    def unwrap_response({:error, %Mint.TransportError{} = error}, req) do
-      message = Mint.TransportError.message(error)
-
-      Logger.warning("HttpAction: #{req_to_string(req)} failed: #{message}")
-
-      details = %{
-        "error" => "ENETWORK",
-        "message" => message,
-        "status" => 0
-      }
-
-      {:error, {:network_error, details}}
-    end
+    {:error, {:network_error, details}}
   end
 
   defp req_to_string(%Req.Request{method: method, options: options, url: url}) do

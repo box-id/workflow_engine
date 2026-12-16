@@ -3,23 +3,32 @@ name: Tests
 jobs:
   test:
     runs-on: ubuntu-latest
-    name: Elixir ${{matrix.elixir}} on OTP ${{matrix.otp}}${{matrix.req == '0.3.12' && ' (+ Req 0.3)' || ''}}
+    name: Elixir ${{matrix.elixir}} on OTP ${{matrix.otp}}${{matrix.req != '0.7.5' && format(' (+ Req {0})', matrix.req) || ''}}
     strategy:
       matrix:
-        otp: ["25.x", "26.x", "27.x"]
-        elixir: ["1.15.x", "1.16.x", "1.17.x", "1.18.x"]
-        req: ["0.5.7"]
+        otp: ["27.x", "28.x", "29.x"]
+        elixir: ["1.17.x", "1.18.x", "1.19.x", "1.20.x"]
+        req: ["0.7.5"]
         # Exclude incompatible combinations of OTP and Elixir
         exclude:
-          - otp: "27.x"
-            elixir: "1.15.x"
-          - otp: "27.x"
-            elixir: "1.16.x"
-        # Include a compatibility test for Req 0.3
+          - otp: "28.x"
+            elixir: "1.17.x"
+          - otp: "28.x"
+            elixir: "1.18.x"
+          - otp: "29.x"
+            elixir: "1.17.x"
+          - otp: "29.x"
+            elixir: "1.18.x"
+          - otp: "29.x"
+            elixir: "1.19.x"
+        # Include compatibility tests for older Req versions
         include:
           - otp: "27.x"
             elixir: "1.17.x"
-            req: "0.3.12"
+            req: "0.6.3"
+          - otp: "27.x"
+            elixir: "1.17.x"
+            req: "0.5.7"
     env:
       MIX_ENV: test
     steps:
@@ -45,7 +54,7 @@ jobs:
       - name: Fetch Mix Dependencies
         run: mix deps.get
         env:
-          BX_CI_REQ_VERSION: ${{matrix.req}}
+          WORKFLOW_ENGINE_REQ_VERSION: ${{matrix.req}}
 
       - name: Run Tests
         run: mix test.ci

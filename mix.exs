@@ -4,8 +4,8 @@ defmodule WorkflowEngine.MixProject do
   def project do
     [
       app: :workflow_engine,
-      version: "2.1.0",
-      elixir: "~> 1.14",
+      version: "3.0.0",
+      elixir: "~> 1.17",
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       preferred_cli_env: ["test.ci": :test],
@@ -33,10 +33,18 @@ defmodule WorkflowEngine.MixProject do
       {:mix_test_watch, "~> 1.0", only: :dev, runtime: false},
       {:mox, "~> 1.2", only: :test},
       {:bypass, "~> 2.1", only: :test},
-      {:nimble_csv, "~> 1.2.0"},
+      {:nimble_csv, "~> 1.3 and >= 1.3.1"},
       {:stream_split, "~> 0.1.7"},
-      {:req, System.get_env("BX_CI_REQ_VERSION", "~> 0.3.1 or ~> 0.5.0")}
+      {:req, req_requirement()}
     ]
+  end
+
+  # Supported Req versions: 0.5 to 0.7.
+  @req_requirement ">= 0.5.0 and < 0.8.0"
+
+  # CI tests each supported Req version by setting this variable to an exact version.
+  defp req_requirement do
+    System.get_env("WORKFLOW_ENGINE_REQ_VERSION", @req_requirement)
   end
 
   def cli do

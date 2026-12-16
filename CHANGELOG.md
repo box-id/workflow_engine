@@ -22,7 +22,7 @@ Unreleased changes will be displayed here upon implementation.
 
 ### Changed
 
-- Requires `nimble_csv` 1.3 or later (was pinned to 1.2.x). Version 1.3.1 fixes CVE-2026-143855.
+- Requires `nimble_csv` 1.3.1 or later (was pinned to 1.2.x), which fixes CVE-2026-143855.
 - The HTTP action passes Req's `:redirect` option instead of the deprecated `:follow_redirects`, so Req no longer
   warns about it on every request.
 - The environment variable that pins the Req version in CI is now `WORKFLOW_ENGINE_REQ_VERSION` (was

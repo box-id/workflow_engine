@@ -33,7 +33,7 @@ defmodule WorkflowEngine.MixProject do
       {:mix_test_watch, "~> 1.0", only: :dev, runtime: false},
       {:mox, "~> 1.2", only: :test},
       {:bypass, "~> 2.1", only: :test},
-      {:nimble_csv, "~> 1.3"},
+      {:nimble_csv, "~> 1.3 and >= 1.3.1"},
       {:stream_split, "~> 0.1.7"},
       {:req, req_requirement()}
     ]
